@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Добро пожаловать в информационную систему библиотеки</h2>
+
+{% if user.is_staff or 'Библиотекарь' in user.groups.all|join:', ' %}
+    <div class="stats">
+        <div class="stat-card">
+            <h3>{{ total_books }}</h3>
+            <p>Всего книг в библиотеке</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ available_books }}</h3>
+            <p>Доступно книг</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ borrowed_books }}</h3>
+            <p>Выдано книг</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ total_readers }}</h3>
+            <p>Читателей</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ active_loans }}</h3>
+            <p>Активных выдач</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ overdue_loans }}</h3>
+            <p>Просроченных</p>
+        </div>
+    </div>
+    
+    <h3>Быстрые действия</h3>
+    <p>
+        <a href="{% url 'book_list' %}" class="btn">Просмотр книг</a>
+        <a href="{% url 'readers_list' %}" class="btn">Список читателей</a>
+        <a href="{% url 'popular_author_month' %}" class="btn">Популярные авторы</a>
+        <a href="{% url 'never_borrowed_books' %}" class="btn">Невостребованные книги</a>
+    </p>
+{% elif user.reader_profile %}
+    <h3>Мои книги</h3>
+    {% if my_loans %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Книга</th>
+                    <th>Дата выдачи</th>
+                    <th>Срок возврата</th>
+                    <th>Штраф</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in my_loans %}
+                <tr>
+                    <td><a href="{% url 'book_detail' loan.book.id %}">{{ loan.book.title }}</a></td>
+                    <td>{{ loan.loan_date }}</td>
+                    <td>{{ loan.due_date }}</td>
+                    <td>{{ loan.calculate_fine }} руб.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>У вас нет книг на руках</p>
+    {% endif %}
+    
+    <h3 style="margin-top: 2rem;">История чтения</h3>
+    {% if my_history %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Книга</th>
+                    <th>Дата выдачи</th>
+                    <th>Дата возврата</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in my_history %}
+                <tr>
+                    <td>{{ loan.book.title }}</td>
+                    <td>{{ loan.loan_date }}</td>
+                    <td>{{ loan.return_date|default:"Не возвращена" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>История пуста</p>
+    {% endif %}
+    
+    <p style="margin-top: 2rem;">
+        <a href="{% url 'book_list' %}" class="btn">Поиск книг</a>
+    </p>
+{% else %}
+    <p>Пожалуйста, войдите в систему для доступа к функциям библиотеки.</p>
+    <p><a href="{% url 'login' %}" class="btn">Войти</a></p>
+{% endif %}
+{% endblock %}
+

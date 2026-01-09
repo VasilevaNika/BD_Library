@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 2rem auto;">
+    <h2>Вход в систему</h2>
+    
+    {% if form.errors %}
+        <div class="message error">
+            Неверное имя пользователя или пароль. Попробуйте снова.
+        </div>
+    {% endif %}
+    
+    {% if next %}
+        {% if user.is_authenticated %}
+            <div class="message warning">
+                У вашей учетной записи нет доступа к этой странице.
+            </div>
+        {% else %}
+            <div class="message warning">
+                Пожалуйста, войдите в систему для доступа к этой странице.
+            </div>
+        {% endif %}
+    {% endif %}
+    
+    <form method="post" action="{% url 'login' %}" style="margin-top: 2rem;">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_username">Имя пользователя:</label>
+            <input type="text" name="username" id="id_username" required autofocus>
+        </div>
+        <div class="form-group">
+            <label for="id_password">Пароль:</label>
+            <input type="password" name="password" id="id_password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Войти</button>
+    </form>
+    
+    <p style="margin-top: 2rem; text-align: center;">
+        <a href="/admin/">Войти через админ-панель</a>
+    </p>
+</div>
+{% endblock %}
+

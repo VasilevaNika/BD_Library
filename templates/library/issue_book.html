@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Выдача книги: {{ book.title }}</h2>
+
+<form method="post" style="max-width: 500px; margin-top: 2rem;">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Номер читательского билета:</label>
+        <input type="text" name="library_card" required>
+    </div>
+    <div class="form-group">
+        <label>Срок выдачи (дней):</label>
+        <input type="number" name="days" value="14" min="1" max="365" required>
+    </div>
+    <button type="submit" class="btn">Выдать книгу</button>
+    <a href="{% url 'book_detail' book.id %}" class="btn" style="background: #6c757d;">Отмена</a>
+</form>
+{% endblock %}
+

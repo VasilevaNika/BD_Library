@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{{ book.title }}</h2>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+    <div>
+        <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+        <p><strong>Автор:</strong> 
+            {% if book.author %}
+                <a href="{% url 'author_detail' book.author.id %}">{{ book.author }}</a>
+            {% else %}
+                Не указан
+            {% endif %}
+        </p>
+        {% if book.authors.all %}
+            <p><strong>Авторы (дополнительные):</strong> 
+                {% for author in book.authors.all %}
+                    <a href="{% url 'author_detail' author.id %}">{{ author }}</a>{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+        {% endif %}
+        <p><strong>Жанр:</strong> {{ book.genre.name }}</p>
+        <p><strong>Издательство:</strong> {{ book.publisher.name }}</p>
+        <p><strong>Год издания:</strong> {{ book.publish_year|default:book.publication_year }}</p>
+        <p><strong>Страниц:</strong> {{ book.pages }}</p>
+        <p><strong>Доступно экземпляров:</strong> {{ book.available_copies }} / {{ book.total_copies }}</p>
+        
+        {% if book.description %}
+            <div style="margin-top: 1rem;">
+                <strong>Описание:</strong>
+                <p>{{ book.description }}</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div>
+        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px;">
+            <h3>Статус</h3>
+            {% if can_borrow %}
+                <p style="color: green; font-weight: bold;">✓ Доступна для выдачи</p>
+            {% else %}
+                <p style="color: red; font-weight: bold;">✗ Недоступна</p>
+            {% endif %}
+            
+            {% if user.is_staff or 'Библиотекарь' in user.groups.all|join:', ' %}
+                {% if can_borrow %}
+                    <a href="{% url 'issue_book' book.id %}" class="btn" style="margin-top: 1rem; display: block; text-align: center;">
+                        Выдать книгу (библиотекарь)
+                    </a>
+                {% endif %}
+            {% elif user.reader_profile %}
+                {% if can_borrow and not has_active_loan %}
+                    <form method="post" action="{% url 'borrow_book' book.id %}" style="margin-top: 1rem;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn" style="width: 100%;">
+                            Взять книгу
+                        </button>
+                    </form>
+                {% elif has_active_loan %}
+                    <p style="color: orange; margin-top: 1rem; font-weight: bold;">У вас уже есть эта книга</p>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'book_list' %}" class="btn" style="margin-top: 2rem;">Назад к списку</a>
+{% endblock %}
+

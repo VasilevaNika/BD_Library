@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>История чтения: {{ reader }}</h2>
+
+<div style="margin-bottom: 1rem;">
+    <p><strong>Номер билета:</strong> {{ reader.library_card }}</p>
+    <p><strong>Имя:</strong> {{ reader.first_name }} {{ reader.last_name }}</p>
+    {% if reader.email %}
+        <p><strong>Email:</strong> {{ reader.email }}</p>
+    {% endif %}
+    {% if reader.phone %}
+        <p><strong>Телефон:</strong> {{ reader.phone }}</p>
+    {% endif %}
+</div>
+
+{% if page_obj %}
+    <table>
+        <thead>
+            <tr>
+                <th>Книга</th>
+                <th>Автор</th>
+                <th>Дата выдачи</th>
+                <th>Срок возврата</th>
+                <th>Дата возврата</th>
+                <th>Статус</th>
+                <th>Штраф</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in page_obj %}
+            <tr>
+                <td><a href="{% url 'book_detail' loan.book.id %}">{{ loan.book.title }}</a></td>
+                <td>{{ loan.book.author }}</td>
+                <td>{{ loan.loan_date|date:"d.m.Y" }}</td>
+                <td>{{ loan.due_date|date:"d.m.Y" }}</td>
+                <td>
+                    {% if loan.return_date %}
+                        {{ loan.return_date|date:"d.m.Y" }}
+                    {% else %}
+                        <span style="color: orange;">Не возвращена</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if loan.status == 'active' %}
+                        <span style="color: blue; font-weight: bold;">Активна</span>
+                    {% elif loan.status == 'overdue' %}
+                        <span style="color: red; font-weight: bold;">Просрочена</span>
+                    {% elif loan.status == 'returned' %}
+                        <span style="color: green;">Возвращена</span>
+                    {% else %}
+                        {{ loan.get_status_display }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if loan.fine_amount > 0 %}
+                        <span style="color: red; font-weight: bold;">{{ loan.fine_amount }} руб.</span>
+                    {% else %}
+                        <span style="color: green;">0 руб.</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1">Первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+        {% endif %}
+        
+        <span class="current">
+            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Следующая</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">Последняя</a>
+        {% endif %}
+    </div>
+{% else %}
+    <p>История чтения пуста</p>
+{% endif %}
+
+<a href="{% url 'readers_list' %}" class="btn" style="margin-top: 2rem;">Назад к списку читателей</a>
+{% endblock %}
+

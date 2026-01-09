@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Популярные авторы месяца</h2>
+
+<div class="search-form">
+    <form method="get">
+        <div class="form-group" style="width: 150px;">
+            <label>Месяц:</label>
+            <input type="number" name="month" value="{{ month }}" min="1" max="12" required>
+        </div>
+        <div class="form-group" style="width: 150px;">
+            <label>Год:</label>
+            <input type="number" name="year" value="{{ year }}" min="2000" max="2100" required>
+        </div>
+        <button type="submit" class="btn">Показать</button>
+    </form>
+</div>
+
+{% if authors %}
+    <table>
+        <thead>
+            <tr>
+                <th>Автор</th>
+                <th>Количество выдач</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for author in authors %}
+            <tr>
+                <td>{{ author }}</td>
+                <td>{{ author.loan_count }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Нет данных за выбранный период</p>
+{% endif %}
+
+<a href="{% url 'index' %}" class="btn" style="margin-top: 2rem;">На главную</a>
+{% endblock %}
+

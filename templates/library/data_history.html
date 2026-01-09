@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>История изменений данных</h2>
+
+<div class="search-form">
+    <form method="get">
+        <div class="form-group" style="width: 200px;">
+            <select name="table">
+                <option value="">Все таблицы</option>
+                {% for table in tables %}
+                    <option value="{{ table }}" {% if selected_table == table %}selected{% endif %}>
+                        {{ table }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="width: 150px;">
+            <select name="action">
+                <option value="">Все действия</option>
+                <option value="INSERT" {% if selected_action == 'INSERT' %}selected{% endif %}>Вставка</option>
+                <option value="UPDATE" {% if selected_action == 'UPDATE' %}selected{% endif %}>Обновление</option>
+                <option value="DELETE" {% if selected_action == 'DELETE' %}selected{% endif %}>Удаление</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Фильтровать</button>
+    </form>
+</div>
+
+{% if page_obj %}
+    {% if page_obj.object_list %}
+        <p style="margin-bottom: 1rem; color: #666;">
+            Записей на странице: {{ page_obj.object_list|length }} | 
+            Всего записей: {{ page_obj.paginator.count }} | 
+            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Таблица</th>
+                    <th>ID записи</th>
+                    <th>Действие</th>
+                    <th>Пользователь</th>
+                    <th>Дата изменения</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in page_obj %}
+                <tr>
+                    <td>{{ entry.table_name }}</td>
+                    <td>{{ entry.record_id }}</td>
+                    <td>{{ entry.get_action_display }}</td>
+                    <td>{{ entry.changed_by|default:"Система" }}</td>
+                    <td>{{ entry.changed_at }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem;">
+                        На этой странице нет записей (цикл пуст)
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if selected_table %}&table={{ selected_table }}{% endif %}{% if selected_action %}&action={{ selected_action }}{% endif %}">Первая</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if selected_table %}&table={{ selected_table }}{% endif %}{% if selected_action %}&action={{ selected_action }}{% endif %}">Предыдущая</a>
+            {% endif %}
+            
+            <span class="current">
+                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }} (всего записей: {{ page_obj.paginator.count }})
+            </span>
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if selected_table %}&table={{ selected_table }}{% endif %}{% if selected_action %}&action={{ selected_action }}{% endif %}">Следующая</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if selected_table %}&table={{ selected_table }}{% endif %}{% if selected_action %}&action={{ selected_action }}{% endif %}">Последняя</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <p>На этой странице нет записей</p>
+    {% endif %}
+{% else %}
+    <p>История пуста</p>
+{% endif %}
+
+<a href="{% url 'index' %}" class="btn" style="margin-top: 2rem;">На главную</a>
+{% endblock %}
+

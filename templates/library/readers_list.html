@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Список читателей</h2>
+
+<div class="search-form">
+    <form method="get">
+        <div class="form-group">
+            <input type="text" name="search" placeholder="Поиск по имени, фамилии, билету, email, телефону..." value="{{ search_query }}">
+        </div>
+        <button type="submit" class="btn">Поиск</button>
+        {% if search_query %}
+            <a href="{% url 'readers_list' %}" class="btn" style="background: #6c757d;">Сбросить</a>
+        {% endif %}
+    </form>
+</div>
+
+<div style="margin-bottom: 1rem;">
+    <strong>Всего читателей: {{ total_readers }}</strong>
+</div>
+
+{% if page_obj %}
+    <table>
+        <thead>
+            <tr>
+                <th>Номер билета</th>
+                <th>Имя</th>
+                <th>Фамилия</th>
+                <th>Email</th>
+                <th>Телефон</th>
+                <th>Активных выдач</th>
+                <th>Просрочено</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reader in page_obj %}
+            <tr>
+                <td><strong>{{ reader.library_card }}</strong></td>
+                <td>{{ reader.first_name|default:"—" }}</td>
+                <td>{{ reader.last_name|default:"—" }}</td>
+                <td>{{ reader.email|default:"—" }}</td>
+                <td>{{ reader.phone|default:"—" }}</td>
+                <td>
+                    {% if reader.active_loans_count > 0 %}
+                        <span style="color: orange; font-weight: bold;">{{ reader.active_loans_count }}</span>
+                    {% else %}
+                        <span style="color: green;">0</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if reader.overdue_loans_count > 0 %}
+                        <span style="color: red; font-weight: bold;">{{ reader.overdue_loans_count }}</span>
+                    {% else %}
+                        <span style="color: green;">0</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'reader_books' reader.id %}" class="btn">Книги</a>
+                    <a href="{% url 'reading_history' reader.id %}" class="btn" style="background: #6c757d;">История</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1&search={{ search_query }}">Первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}">Предыдущая</a>
+        {% endif %}
+        
+        <span class="current">
+            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}">Следующая</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}&search={{ search_query }}">Последняя</a>
+        {% endif %}
+    </div>
+{% else %}
+    <p>Читатели не найдены</p>
+{% endif %}
+
+<a href="{% url 'index' %}" class="btn" style="margin-top: 2rem;">На главную</a>
+{% endblock %}
+

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Информация о выдаче</h2>
+
+<div style="margin-top: 2rem;">
+    <p><strong>Книга:</strong> <a href="{% url 'book_detail' loan.book.id %}">{{ loan.book.title }}</a></p>
+    <p><strong>Читатель:</strong> {{ loan.reader }}</p>
+    <p><strong>Дата выдачи:</strong> {{ loan.loan_date }}</p>
+    <p><strong>Срок возврата:</strong> {{ loan.due_date }}</p>
+    <p><strong>Дата возврата:</strong> {{ loan.return_date|default:"Не возвращена" }}</p>
+    <p><strong>Статус:</strong> {{ loan.get_status_display }}</p>
+    <p><strong>Штраф:</strong> {{ current_fine }} руб.</p>
+</div>
+
+{% if user.is_staff or 'Библиотекарь' in user.groups.all|join:', ' %}
+    <div style="margin-top: 2rem;">
+        {% if loan.status != 'returned' %}
+            <a href="{% url 'return_book' loan.id %}" class="btn btn-success">Вернуть книгу</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<a href="{% url 'index' %}" class="btn" style="margin-top: 1rem;">На главную</a>
+{% endblock %}
+

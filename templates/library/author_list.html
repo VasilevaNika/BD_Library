@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Авторы</h2>
+
+<div class="search-form">
+    <form method="get">
+        <div class="form-group">
+            <input type="text" name="search" placeholder="Поиск по имени, фамилии, отчеству..." value="{{ search_query }}">
+        </div>
+        <button type="submit" class="btn">Поиск</button>
+        {% if search_query %}
+            <a href="{% url 'author_list' %}" class="btn" style="background: #6c757d;">Сбросить</a>
+        {% endif %}
+    </form>
+</div>
+
+<div style="margin-bottom: 1rem;">
+    <strong>Всего авторов: {{ total_authors }}</strong>
+</div>
+
+{% if page_obj %}
+    <table>
+        <thead>
+            <tr>
+                <th>ФИО</th>
+                <th>Год рождения</th>
+                <th>Книг в библиотеке</th>
+                <th>Доступно книг</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for author in page_obj %}
+            <tr>
+                <td><strong>{{ author }}</strong></td>
+                <td>{{ author.birth_year|default:"—" }}</td>
+                <td>
+                    <span style="font-weight: bold;">{{ author.books_count }}</span>
+                </td>
+                <td>
+                    {% if author.available_books_count > 0 %}
+                        <span style="color: green; font-weight: bold;">{{ author.available_books_count }}</span>
+                    {% else %}
+                        <span style="color: red;">0</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'author_detail' author.id %}" class="btn">Подробнее</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1&search={{ search_query }}">Первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}">Предыдущая</a>
+        {% endif %}
+        
+        <span class="current">
+            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}">Следующая</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}&search={{ search_query }}">Последняя</a>
+        {% endif %}
+    </div>
+{% else %}
+    <p>Авторы не найдены</p>
+{% endif %}
+
+<a href="{% url 'index' %}" class="btn" style="margin-top: 2rem;">На главную</a>
+{% endblock %}
+
